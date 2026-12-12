@@ -21,11 +21,11 @@
     <div class="sk-announce">{{ setting('announcement') }}</div>
 @endif
 
-<header class="sk-header sticky-top">
+<header @class(['sk-header sticky-top', 'sk-header-home' => request()->routeIs('home')])>
     <nav class="navbar navbar-expand-lg py-2" aria-label="منوی اصلی">
         <div class="container">
             <a class="navbar-brand sk-logo" href="{{ route('home') }}">
-                <span class="sk-logo-mark" aria-hidden="true">✿</span>{{ setting('site_name', 'سیکو') }}
+                <span class="sk-logo-mark" aria-hidden="true">S</span>{{ setting('site_name', 'سیکو') }}
             </a>
 
             <div class="d-flex align-items-center gap-2 order-lg-3">
@@ -90,7 +90,7 @@
     <div class="container">
         <div class="row g-4">
             <div class="col-lg-5">
-                <div class="sk-logo mb-2"><span class="sk-logo-mark" aria-hidden="true">✿</span>{{ setting('site_name', 'سیکو') }}</div>
+                <div class="sk-logo mb-2"><span class="sk-logo-mark" aria-hidden="true">S</span>{{ setting('site_name', 'سیکو') }}</div>
                 <p class="text-muted-sk mb-0" style="max-width: 32rem">{{ setting('tagline') }}</p>
             </div>
             <div class="col-6 col-lg-3">
