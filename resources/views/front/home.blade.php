@@ -4,43 +4,48 @@
 
 @section('content')
 <div class="home-redesign">
-    {{-- Editorial hero: lead with a real, dynamically managed product image. --}}
-    <section class="home-hero" aria-labelledby="home-title">
+    {{-- Bubble hero: soft pink atmosphere with a product-led, accessible shopping path. --}}
+    @php($heroProduct = $featured->first() ?? $latest->first())
+    <section class="home-hero home-bubble-hero" aria-labelledby="home-title">
         <div class="container home-hero-inner">
-            <div class="row align-items-center g-4 g-lg-5">
-                <div class="col-lg-6 order-2 order-lg-1">
+            <div class="row align-items-center g-3 g-lg-5">
+                <div class="col-lg-6 order-1 home-copy-column">
                     <p class="home-eyebrow"><span></span> دنیای نوشت‌افزار سیکو</p>
-                    <h1 id="home-title" class="home-title">برای فکرهایی که<br><em>تازه شروع می‌شوند.</em></h1>
-                    <p class="home-lead">{{ setting('tagline', 'لوازم تحریر منتخب برای نوشتن، ساختن و روزهای پُرایده.') }}</p>
-                    <div class="d-flex flex-wrap gap-3 align-items-center mt-4">
-                        <a href="{{ route('shop.index') }}" class="btn home-cta">دیدن مجموعه <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-                        <a href="{{ route('register', ['wholesale' => 1]) }}" class="home-secondary">همکاری با سیکو <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>
+                    <h1 id="home-title" class="home-title">یه صفحه‌ی تازه،<br><em>یه شروع قشنگ.</em></h1>
+                    <p class="home-lead">برای ایده‌هایی که ارزش نوشتن دارن؛ دفترها و نوشت‌افزارهایی با انتخابی دوست‌داشتنی و کیفیتی که می‌مونه.</p>
+                    <div class="d-flex flex-wrap gap-2 gap-sm-3 align-items-center mt-4">
+                        <a href="{{ route('shop.index') }}" class="btn home-cta">دیدن محصولات <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+                        <a href="{{ route('register', ['wholesale' => 1]) }}" class="home-secondary">خرید عمده <i class="bi bi-arrow-up-left" aria-hidden="true"></i></a>
                     </div>
-                    <div class="home-proof"><span class="home-proof-line"></span><span>انتخاب‌شده برای لحظه‌های روزمره</span></div>
+                    <div class="home-trust-row"><span><i class="bi bi-truck" aria-hidden="true"></i> ارسال سراسری</span><span><i class="bi bi-shield-check" aria-hidden="true"></i> پرداخت امن</span><span><i class="bi bi-chat-dots" aria-hidden="true"></i> همراه خریدت هستیم</span></div>
                 </div>
-                <div class="col-lg-6 order-1 order-lg-2">
-                    @php($heroProduct = $featured->first() ?? $latest->first())
-                    <div class="home-product-stage">
-                        <div class="home-stage-glow" aria-hidden="true"></div>
-                        <div class="home-stage-grid" aria-hidden="true"></div>
+                <div class="col-lg-6 order-2 home-art-column">
+                    <div class="home-product-stage home-bubble-stage">
+                        <span class="home-bubble bubble-one" aria-hidden="true"></span>
+                        <span class="home-bubble bubble-two" aria-hidden="true"></span>
+                        <span class="home-bubble bubble-three" aria-hidden="true"></span>
+                        <span class="home-bubble-note" aria-hidden="true"><i class="bi bi-stars"></i><span>لحظه‌های<br>رنگی‌تر</span></span>
                         @if($heroProduct)
-                            <a class="home-feature-image" href="{{ route('shop.show', $heroProduct->slug) }}" aria-label="مشاهده‌ی {{ $heroProduct->name }}">
+                            <a class="home-feature-image home-bubble-product" href="{{ route('shop.show', $heroProduct->slug) }}" aria-label="مشاهده‌ی {{ $heroProduct->name }}">
                                 <img src="{{ $heroProduct->imageUrl() }}" alt="{{ $heroProduct->name }}" fetchpriority="high">
                             </a>
-                            <a class="home-product-glass" href="{{ route('shop.show', $heroProduct->slug) }}">
-                                <span class="home-product-kicker">پیشنهاد سیکو</span>
+                            @if($heroProduct->hasDiscount() && ! auth()->user()?->isWholesale())
+                                <span class="home-sale-bubble">{{ fa_num($heroProduct->discountPercent()) }}٪<small>تخفیف</small></span>
+                            @endif
+                            <a class="home-product-glass home-product-card" href="{{ route('shop.show', $heroProduct->slug) }}">
+                                <span class="home-product-kicker">پیشنهاد امروز سیکو</span>
                                 <span class="home-product-name">{{ $heroProduct->name }}</span>
                                 <span class="home-product-price">{{ toman($heroProduct->priceFor(auth()->user())) }}</span>
                                 <span class="home-product-arrow" aria-hidden="true"><i class="bi bi-arrow-up-left"></i></span>
                             </a>
                         @else
-                            <div class="home-stage-object" aria-hidden="true"><span></span><i></i><b></b></div>
+                            <div class="home-stage-object" aria-hidden="true"><i class="bi bi-pencil-fill"></i></div>
                             <div class="home-product-glass home-empty-glass"><span class="home-product-kicker">با دقت انتخاب شده</span><span class="home-product-name">ابزار فکرهای تازه</span></div>
                         @endif
-                        <span class="home-stage-index" aria-hidden="true">S / 01</span>
                     </div>
                 </div>
             </div>
+            <a href="#homeCategories" class="home-scroll-cue"><span>با دسته‌بندی‌ها شروع کن</span><i class="bi bi-arrow-down" aria-hidden="true"></i></a>
         </div>
     </section>
 
