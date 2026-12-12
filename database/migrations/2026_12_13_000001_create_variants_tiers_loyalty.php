@@ -27,7 +27,10 @@ return new class extends Migration
             $table->boolean('has_variants')->default(false)->after('stock');
         });
         Schema::table('order_items', function (Blueprint $table) {
-            $table->foreignId('variant_id')->nullable()->after('product_id')->constrained('product_variants')->nullOnDelete();
+            // SQL Server rejects cascading actions that create multiple cascade paths
+            // from products through product_variants into order_items. Keep the FK
+            // nullable and use NO ACTION when a variant is referenced by an order.
+            $table->foreignId('variant_id')->nullable()->after('product_id')->constrained('product_variants')->noActionOnDelete();
             $table->string('variant_name', 100)->nullable()->after('product_name');
         });
 

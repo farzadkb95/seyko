@@ -10,7 +10,9 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('parent_id')->nullable()->constrained('categories')->nullOnDelete();
+            // SQL Server rejects cascading actions on self-referencing foreign keys.
+            // Keep the relationship nullable and use NO ACTION when a parent is deleted.
+            $table->foreignId('parent_id')->nullable()->constrained('categories')->noActionOnDelete();
             $table->string('name');
             $table->string('slug')->unique();
             $table->string('image')->nullable();

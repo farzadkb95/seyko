@@ -23,7 +23,8 @@ return new class extends Migration
         Schema::create('purchase_orders', function (Blueprint $table) {
             $table->id();
             $table->string('number', 32)->unique();
-            $table->foreignId('supplier_id')->constrained()->restrictOnDelete();
+            // SQL Server does not support the ON DELETE RESTRICT syntax.
+            $table->foreignId('supplier_id')->constrained()->noActionOnDelete();
             $table->string('status', 20)->default('ordered')->index(); // ordered | partially_received | received | cancelled
             $table->date('ordered_at')->nullable();
             $table->timestamp('received_at')->nullable();
@@ -34,8 +35,8 @@ return new class extends Migration
         Schema::create('purchase_order_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('purchase_order_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('product_id')->constrained()->restrictOnDelete();
-            $table->foreignId('variant_id')->nullable()->constrained('product_variants')->restrictOnDelete();
+            $table->foreignId('product_id')->constrained()->noActionOnDelete();
+            $table->foreignId('variant_id')->nullable()->constrained('product_variants')->noActionOnDelete();
             $table->unsignedInteger('quantity');
             $table->unsignedInteger('received_quantity')->default(0);
             $table->unsignedBigInteger('unit_cost')->default(0);

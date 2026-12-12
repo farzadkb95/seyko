@@ -14,6 +14,8 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
+    'admin_mobile' => env('SEYCO_ADMIN_MOBILE'),
+    'admin_password' => env('SEYCO_ADMIN_PASSWORD'),
 
     /*
     |--------------------------------------------------------------------------

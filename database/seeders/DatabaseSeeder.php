@@ -12,9 +12,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin — CHANGE THIS PASSWORD right after the first login
-        $admin = User::updateOrCreate(['mobile' => '09120000000'], ['name' => 'مدیر سیکو', 'password' => 'password']);
-        $admin->forceFill(['role' => 'admin'])->save();
+        $this->call(AdminAccountSeeder::class);
 
         Setting::putMany([
             'site_name' => 'سیکو',
@@ -56,6 +54,9 @@ class DatabaseSeeder extends Seeder
         foreach ($samples as $i => [$name, $cat, $price, $sale, $wholesale, $minQty]) {
             Product::updateOrCreate(['slug' => fa_slug($name)], [
                 'category_id' => $cats[$cat]->id, 'name' => $name,
+                // SQL Server permits only one NULL in a regular unique index, so
+                // every demo product needs its own concrete SKU.
+                'sku' => 'SEYCO-DEMO-'.str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT),
                 'short_description' => 'یکی از محصولات دوست‌داشتنی سیکو.',
                 'price' => $price, 'sale_price' => $sale, 'wholesale_price' => $wholesale, 'min_wholesale_qty' => $minQty,
                 'stock' => 40, 'is_active' => true, 'is_featured' => $i < 4,

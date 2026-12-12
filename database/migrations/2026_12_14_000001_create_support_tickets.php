@@ -23,7 +23,8 @@ return new class extends Migration
         Schema::create('support_ticket_messages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('support_ticket_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            // Avoid a second cascade path from users through tickets and messages.
+            $table->foreignId('user_id')->nullable()->constrained()->noActionOnDelete();
             $table->boolean('is_admin')->default(false);
             $table->text('body');
             $table->timestamps();
