@@ -1,0 +1,32 @@
+/* Siko admin — calm, dense, same brand colours */
+:root { --a-ink: #3b1d36; --a-pink: #d23674; --a-berry: #4b1538; --a-bg: #fff6f9; --a-line: #f3dce7; --bs-body-font-family: 'Vazirmatn', Tahoma, sans-serif; --bs-body-bg: var(--a-bg); --bs-body-color: var(--a-ink); }
+body { font-size: .94rem; }
+:focus-visible { outline: 3px solid #8b6cff; outline-offset: 2px; }
+.admin-shell { display: flex; min-height: 100vh; }
+.admin-sidebar { background: linear-gradient(180deg, var(--a-berry), #2e0d23); color: #fff; }
+@media (min-width: 992px) { .admin-sidebar { width: 250px; flex: 0 0 250px; position: sticky; top: 0; height: 100vh; } }
+.admin-brand { font-family: 'Lalezar', sans-serif; font-size: 1.7rem; color: #fff; text-decoration: none; display: flex; align-items: center; gap: .5rem; }
+.admin-brand span { width: 34px; height: 34px; border-radius: 10px; background: var(--a-pink); display: grid; place-items: center; font-size: 1rem; transform: rotate(-8deg); }
+.admin-nav .nav-link { color: rgba(255, 255, 255, .72); border-radius: 10px; padding: .55rem .8rem; display: flex; align-items: center; gap: .6rem; }
+.admin-nav .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+.admin-nav .nav-link.active { color: #fff; background: var(--a-pink); }
+.admin-nav .badge { margin-inline-start: auto; }
+.admin-main { flex: 1; min-width: 0; }
+.admin-topbar { background: #fff; border-bottom: 1px solid var(--a-line); padding: .75rem 1rem; display: flex; align-items: center; gap: .75rem; position: sticky; top: 0; z-index: 1020; }
+.a-card { background: #fff; border: 1px solid var(--a-line); border-radius: 14px; }
+.a-card-head { padding: .9rem 1.1rem; border-bottom: 1px solid var(--a-line); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.stat { padding: 1rem 1.1rem; }
+.stat .value { font-size: 1.5rem; font-weight: 800; color: var(--a-pink); }
+.stat .label { color: #7a7390; font-size: .85rem; }
+.table > :not(caption) > * > * { padding: .7rem .8rem; vertical-align: middle; }
+.table thead th { color: #8a6a80; font-weight: 600; font-size: .82rem; background: #fff2f7; }
+.thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 10px; background: #f1edf6; }
+.form-control, .form-select { border-radius: 10px; }
+.btn-brand { background: var(--a-pink); color: #fff; border-radius: 10px; }
+.btn-brand:hover { background: var(--a-berry); color: #fff; }
+.price-hint { font-size: .8rem; color: #7a7390; min-height: 1.2em; }
+
+.nav-pills { --bs-nav-pills-link-active-bg: var(--a-pink); --bs-nav-link-color: var(--a-ink); --bs-nav-link-hover-color: var(--a-pink); }
+.form-control:focus, .form-select:focus { border-color: var(--a-pink); box-shadow: 0 0 0 .2rem rgba(210, 54, 116, .15); }
+.form-check-input:checked { background-color: var(--a-pink); border-color: var(--a-pink); }
+.pagination { --bs-pagination-active-bg: var(--a-pink); --bs-pagination-active-border-color: var(--a-pink); --bs-pagination-color: var(--a-pink); }
