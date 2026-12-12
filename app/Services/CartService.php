@@ -58,6 +58,12 @@ class CartService
         session()->forget([self::KEY, 'coupon']);
     }
 
+    /** Restore the server-saved cart after an opted-in customer opens a reminder link. */
+    public function restore(array $items): void
+    {
+        session([self::KEY => $items]);
+    }
+
     public function count(): int
     {
         return array_sum($this->raw());
@@ -149,13 +155,13 @@ class CartService
         return $code ? Coupon::where('code', $code)->first() : null;
     }
 
-    public function totals(Collection $items, ?Coupon $coupon = null, int $pointsDiscount = 0): array
+    public function totals(Collection $items, ?Coupon $coupon = null, int $pointsDiscount = 0, ?int $shippingOverride = null): array
     {
         $subtotal = (int) $items->sum('total');
         $discount = $coupon?->discountFor($subtotal) ?? 0;
         $pointsDiscount = min($pointsDiscount, $subtotal - $discount);
         $freeOver = (int) Setting::get('free_shipping_over', 0);
-        $shipping = ($items->isEmpty() || ($freeOver && $subtotal >= $freeOver)) ? 0 : (int) Setting::get('shipping_cost', 0);
+        $shipping = $shippingOverride ?? (($items->isEmpty() || ($freeOver && $subtotal >= $freeOver)) ? 0 : (int) Setting::get('shipping_cost', 0));
 
         return [
             'subtotal' => $subtotal,

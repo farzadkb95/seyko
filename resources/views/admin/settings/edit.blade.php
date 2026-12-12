@@ -149,6 +149,16 @@
                     <label for="sms_admin_mobile" class="form-label">موبایل مدیر (اطلاع سفارش جدید)</label>
                     <input id="sms_admin_mobile" name="sms_admin_mobile" class="form-control" dir="ltr" inputmode="numeric" value="{{ old('sms_admin_mobile', $s['sms_admin_mobile']) }}" placeholder="09121234567">
                 </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch mt-4">
+                        <input class="form-check-input" type="checkbox" role="switch" name="cart_reminders_enabled" value="1" id="cart_reminders_enabled" @checked(old('cart_reminders_enabled', $s['cart_reminders_enabled'] ?? '0') == '1')>
+                        <label class="form-check-label" for="cart_reminders_enabled">یادآوری سبدهای رهاشده فعال باشد (فقط با رضایت مشتری)</label>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="cart_reminder_hours" class="form-label">چند ساعت پس از آخرین فعالیت یادآوری شود؟</label>
+                    <input id="cart_reminder_hours" name="cart_reminder_hours" type="number" min="1" max="168" class="form-control" dir="ltr" value="{{ old('cart_reminder_hours', $s['cart_reminder_hours'] ?? 4) }}">
+                </div>
                 @foreach([
                     'pattern_otp' => ['کد ورود', 'code'],
                     'pattern_order_placed' => ['ثبت سفارش (واریز بانکی)', 'name، order، amount'],
@@ -157,6 +167,7 @@
                     'pattern_wholesale_approved' => ['تأیید همکاری', 'name'],
                     'pattern_admin_new_order' => ['سفارش جدید برای مدیر', 'order، amount، name'],
                     'pattern_back_in_stock' => ['موجود شدن کالا', 'product'],
+                    'pattern_cart_reminder' => ['یادآوری سبد خرید', 'name، count، cart_url'],
                 ] as $key => [$label, $vars])
                     <div class="col-md-6 col-xl-3">
                         <label for="{{ $key }}" class="form-label">{{ $label }}</label>

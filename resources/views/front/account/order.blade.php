@@ -59,6 +59,7 @@
         @if($order->discount)<div class="sum-row text-success"><span>تخفیف</span><span>−{{ toman($order->discount) }}</span></div>@endif
         @if($order->points_discount)<div class="sum-row text-success"><span>تخفیف امتیاز ({{ fa_num($order->points_used) }} امتیاز)</span><span>−{{ toman($order->points_discount) }}</span></div>@endif
         <div class="sum-row"><span>ارسال</span><span>{{ $order->shipping ? toman($order->shipping) : 'رایگان' }}</span></div>
+        @if($order->delivery_method_name)<div class="sum-row small text-secondary"><span>روش ارسال</span><span>{{ $order->delivery_method_name }}</span></div>@endif
         <div class="sum-row fw-bold fs-5"><span>جمع کل</span><span>{{ toman($order->total) }}</span></div>
         <hr>
         <p class="mb-1"><b>تاریخ ثبت:</b> {{ jdate($order->created_at, 'yyyy/MM/dd HH:mm') }}</p>
@@ -66,6 +67,7 @@
         @if($order->ref_id)<p class="mb-1"><b>کد پیگیری بانک:</b> <span dir="ltr">{{ $order->ref_id }}</span></p>@endif
         @if($order->points_earned)<p class="mb-1 club-hint"><i class="bi bi-gem"></i> {{ fa_num($order->points_earned) }} امتیاز باشگاه از این خرید گرفتی</p>@endif
         @if($order->tracking_code)<p class="mb-1"><b>کد رهگیری پست:</b> <span dir="ltr">{{ $order->tracking_code }}</span></p>@endif
+        @if($order->delivery_method_name)<p class="mb-1"><b>روش ارسال:</b> {{ $order->delivery_method_name }}</p>@endif
         <p class="mb-0"><b>ارسال به:</b> {{ $order->receiver_name }}، {{ $order->province }}، {{ $order->city }}، {{ $order->address }}</p>
     </div>
 </div>

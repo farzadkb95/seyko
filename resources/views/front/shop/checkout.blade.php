@@ -51,6 +51,22 @@
                     </div>
                 </div>
 
+                @if($deliveryOptions->isNotEmpty())
+                    <h2 class="h4 mt-4 mb-3">روش ارسال</h2>
+                    <div class="vstack gap-2">
+                        @foreach($deliveryOptions as $delivery)
+                            <label class="form-check sk-card p-3 pe-5 pay-option">
+                                <input class="form-check-input js-delivery" type="radio" name="delivery_method_id" value="{{ $delivery->id }}"
+                                       data-base-price="{{ $delivery->base_price }}" data-free-over="{{ $delivery->free_over ?? 0 }}" data-rates='@json($delivery->province_prices ?? [])'
+                                       @checked((string) old('delivery_method_id', $selectedDeliveryId) === (string) $delivery->id)>
+                                <span class="form-check-label fw-bold">{{ $delivery->name }}</span>
+                                <span class="small d-block text-muted-sk">{{ $delivery->estimated_days ?: 'زمان ارسال پس از آماده‌سازی اعلام می‌شود.' }} · <span class="js-delivery-cost" data-method-id="{{ $delivery->id }}"></span></span>
+                            </label>
+                        @endforeach
+                    </div>
+                    @error('delivery_method_id')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
+                @endif
+
                 <h2 class="h4 mt-4 mb-3">روش پرداخت</h2>
                 {{-- Online gateways come from Admin › Settings › Payment; the chosen one is sent as "gateway" --}}
                 <input type="hidden" name="payment_method" id="payment_method" value="{{ old('payment_method', in_array('online', $methods) ? 'online' : 'transfer') }}">
@@ -84,8 +100,8 @@
                 <hr>
                 @if($totals['discount'])<div class="sum-row text-success"><span>تخفیف</span><span>−{{ toman($totals['discount']) }}</span></div>@endif
                 <div class="sum-row text-success" id="pointsRow" hidden><span>تخفیف امتیاز</span><span>−{{ toman($redeemable * $pointValue) }}</span></div>
-                <div class="sum-row"><span>ارسال</span><span>{{ $totals['shipping'] ? toman($totals['shipping']) : 'رایگان' }}</span></div>
-                <div class="sum-row fw-bold fs-5"><span>جمع کل</span><span id="checkoutTotal" data-total="{{ $totals['total'] }}">{{ toman($totals['total']) }}</span></div>
+                <div class="sum-row"><span>ارسال</span><span id="checkoutShipping">{{ $totals['shipping'] ? toman($totals['shipping']) : 'رایگان' }}</span></div>
+                <div class="sum-row fw-bold fs-5"><span>جمع کل</span><span id="checkoutTotal" data-subtotal="{{ $totals['subtotal'] }}" data-discount="{{ $totals['discount'] }}" data-legacy-shipping="{{ $totals['shipping'] }}">{{ toman($totals['total']) }}</span></div>
                 {{-- Customer club --}}
                 @if($redeemable > 0)
                     <div class="form-check club-use mt-3">
@@ -107,16 +123,40 @@
   document.querySelectorAll('.js-pay').forEach(r => r.addEventListener('change', () => {
     document.getElementById('payment_method').value = r.dataset.method;
   }));
-  // Customer club: preview the total with points
-  const usePoints = document.getElementById('use_points');
-  const syncPoints = () => {
-    if (!usePoints) return;
-    const totalEl = document.getElementById('checkoutTotal');
-    const total = +totalEl.dataset.total - (usePoints.checked ? +usePoints.dataset.discount : 0);
-    totalEl.textContent = total.toLocaleString('fa-IR') + ' تومان';
-    document.getElementById('pointsRow').hidden = !usePoints.checked;
+  // Delivery fee is recalculated in both the browser preview and server validation.
+  const totalEl = document.getElementById('checkoutTotal');
+  const provinceEl = document.getElementById('province');
+  const shippingEl = document.getElementById('checkoutShipping');
+  const money = n => Number(n).toLocaleString('fa-IR') + ' تومان';
+  const shippingFor = radio => {
+    if (!radio) return +totalEl.dataset.legacyShipping;
+    const rates = JSON.parse(radio.dataset.rates || '{}');
+    const subtotal = +totalEl.dataset.subtotal;
+    if (+radio.dataset.freeOver > 0 && subtotal >= +radio.dataset.freeOver) return 0;
+    return +(rates[provinceEl?.value] ?? radio.dataset.basePrice);
   };
-  usePoints?.addEventListener('change', syncPoints); syncPoints();
+
+  // Customer club and delivery selection: preview the exact server-side pricing rules.
+  const usePoints = document.getElementById('use_points');
+  const syncTotals = () => {
+    const selected = document.querySelector('.js-delivery:checked');
+    const shipping = shippingFor(selected);
+    const pointsDiscount = usePoints?.checked ? +usePoints.dataset.discount : 0;
+    const subtotal = +totalEl.dataset.subtotal;
+    const discount = +totalEl.dataset.discount;
+    totalEl.textContent = money(subtotal - discount + shipping - pointsDiscount);
+    shippingEl.textContent = shipping ? money(shipping) : 'رایگان';
+    if (usePoints) document.getElementById('pointsRow').hidden = !usePoints.checked;
+    document.querySelectorAll('.js-delivery-cost').forEach(el => {
+      const radio = document.querySelector(`.js-delivery[value="${el.dataset.methodId}"]`);
+      const fee = shippingFor(radio);
+      el.textContent = fee ? money(fee) : 'ارسال رایگان';
+    });
+  };
+  usePoints?.addEventListener('change', syncTotals);
+  document.querySelectorAll('.js-delivery').forEach(r => r.addEventListener('change', syncTotals));
+  provinceEl?.addEventListener('change', syncTotals);
+  syncTotals();
   const checked = document.querySelector('.js-pay:checked');
   if (checked) document.getElementById('payment_method').value = checked.dataset.method;
 </script>

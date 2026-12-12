@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\AbandonedCartService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -16,10 +17,13 @@ class AccountController extends Controller
         ]);
     }
 
-    public function updateProfile(Request $request)
+    public function updateProfile(Request $request, AbandonedCartService $abandonedCarts)
     {
         $user = $request->user();
-        $request->merge(['postal_code' => fa_to_en($request->postal_code)]);
+        $request->merge([
+            'postal_code' => fa_to_en($request->postal_code),
+            'cart_reminders' => $request->boolean('cart_reminders'),
+        ]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:150', Rule::unique('users')->ignore($user->id)],
@@ -28,11 +32,15 @@ class AccountController extends Controller
             'address' => ['nullable', 'string', 'max:500'],
             'postal_code' => ['nullable', 'digits:10'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'cart_reminders' => ['required', 'boolean'],
         ]);
         if (empty($data['password'])) {
             unset($data['password']);
         }
         $user->update($data);
+        if (! $user->cart_reminders) {
+            $abandonedCarts->forget($user);
+        }
 
         return back()->with('success', 'اطلاعات حساب ذخیره شد.');
     }

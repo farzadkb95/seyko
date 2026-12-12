@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
             'wholesale_min_order' => 5000000,
             'instagram' => '@siko',
             'sms_enabled' => '0', // turn on in Admin › Settings after entering IPPanel details
+            'cart_reminders_enabled' => '0', // customer consent + SMS pattern are also required
+            'cart_reminder_hours' => 4,
             'zarinpal_enabled' => '1',
             'zarinpal_sandbox' => '1', // switch off in Admin › Settings when going live
             'zibal_enabled' => '0',

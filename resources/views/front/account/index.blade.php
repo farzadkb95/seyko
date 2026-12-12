@@ -35,6 +35,10 @@
         </div>
 
         <div class="col-lg-4 d-flex flex-column gap-4">
+            <a href="{{ route('account.support.index') }}" class="sk-card p-3 d-flex align-items-center gap-3 text-decoration-none">
+                <i class="bi bi-life-preserver fs-3" style="color: var(--sk-pink)"></i>
+                <span><b class="d-block">پشتیبانی سفارش‌ها</b><small class="text-muted-sk">ثبت درخواست و پیگیری پاسخ‌ها</small></span>
+            </a>
             @if(setting('club_enabled') === '1')
                 <a href="{{ route('account.club') }}" class="sk-card club-card p-3 d-flex align-items-center gap-3 text-decoration-none">
                     <i class="bi bi-gem fs-2"></i>
@@ -88,6 +92,10 @@
                     <input id="p-pass" type="password" name="password" class="form-control mb-2" autocomplete="new-password">
                     <label for="p-pass2" class="form-label">تکرار رمز جدید</label>
                     <input id="p-pass2" type="password" name="password_confirmation" class="form-control mb-3" autocomplete="new-password">
+                    <div class="form-check mb-3">
+                        <input id="cart-reminders" type="checkbox" name="cart_reminders" value="1" class="form-check-input" @checked(old('cart_reminders', $user->cart_reminders))>
+                        <label for="cart-reminders" class="form-check-label small">با پیامک یادآوری سبد خرید موافقم.</label>
+                    </div>
                     <button class="btn btn-sk-outline w-100">ذخیره‌ی اطلاعات</button>
                 </form>
                 <form method="POST" action="{{ route('logout') }}" class="mt-3">@csrf<button class="btn btn-link text-danger p-0">خروج از حساب</button></form>

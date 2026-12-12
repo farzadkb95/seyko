@@ -37,6 +37,7 @@
             <h2 class="h6 fw-bold">گیرنده و ارسال</h2>
             <p class="mb-1">{{ $order->receiver_name }} — <span dir="ltr">{{ $order->receiver_mobile }}</span></p>
             <p class="mb-1">{{ $order->province }}، {{ $order->city }}، {{ $order->address }}</p>
+            @if($order->delivery_method_name)<p class="mb-1"><b>روش ارسال:</b> {{ $order->delivery_method_name }}</p>@endif
             <p class="mb-0">کد پستی: <span dir="ltr">{{ $order->postal_code }}</span></p>
             @if($order->note)<div class="alert alert-light mt-3 mb-0"><b>یادداشت مشتری:</b> {{ $order->note }}</div>@endif
         </div>

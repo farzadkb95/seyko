@@ -15,7 +15,7 @@ class User extends Authenticatable
     // role and wholesale_status are NOT fillable: only set via forceFill by trusted code
     protected $fillable = [
         'name', 'mobile', 'email', 'password', 'company_name', 'national_id',
-        'province', 'city', 'address', 'postal_code',
+        'province', 'city', 'address', 'postal_code', 'cart_reminders',
     ];
 
     protected $attributes = ['points' => 0];
@@ -24,7 +24,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed'];
+        return ['password' => 'hashed', 'cart_reminders' => 'boolean'];
     }
 
     public const WHOLESALE_LABELS = [
@@ -50,6 +50,11 @@ class User extends Authenticatable
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
     }
 
     public function isAdmin(): bool

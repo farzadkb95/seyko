@@ -134,3 +134,31 @@ Only approved wholesale customers get it; quantities of all variants of a produc
 Points are earned when an order is paid (online, or when you confirm a bank transfer), can be used at checkout,
 and are returned/revoked if the order is cancelled. Customers see balance + history at /account/club;
 admins can add/remove points from the customers page.
+
+## Update 5: operations and customer support
+
+Run `php artisan migrate` after pulling this update. It adds support tickets, abandoned-cart preferences,
+supplier purchasing, and delivery methods. No new Composer package is required.
+
+**Sales reports** — Admin › گزارش فروش provides paid-order revenue by day, retail/wholesale summaries, top sellers,
+date filtering, and an Excel-friendly UTF-8 CSV export.
+
+**Customer support** — Customers can open order-linked tickets and reply from their account. Admins can search,
+respond, and update ticket status. Ticket access is scoped to the signed-in customer.
+
+**Supplier purchasing** — Add suppliers, create purchase orders, and receive all or part of each line. Product and
+variant stock increases only when received quantities are recorded; received amounts are retained if the remainder
+of a purchase order is cancelled.
+
+**Delivery methods** — Admin › روش‌های ارسال manages active methods, per-province fees, free-shipping thresholds,
+estimated delivery time, and display order. Checkout shows a live price preview and recalculates the fee on the
+server. Orders save the method name as a historical snapshot.
+
+**Opt-in abandoned-cart reminders** — Customers can enable reminders in their profile. Admin › Settings must also
+enable cart reminders and provide an IPPanel pattern with `name`, `count`, and `cart_url` variables. Set the delay
+in hours (1–168). Then run Laravel's scheduler continuously in development with `php artisan schedule:work`, or
+configure the production scheduler to run `php artisan schedule:run` every minute. Reminders use a signed,
+three-day cart-restore link; opting out forgets the saved cart. Reminders are disabled by default.
+
+The new migrations are `2026_12_13_000002` through `2026_12_13_000005`; existing installations should use
+`php artisan migrate` rather than `migrate:fresh` so their data is preserved.

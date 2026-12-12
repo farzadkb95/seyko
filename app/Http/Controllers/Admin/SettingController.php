@@ -52,6 +52,10 @@ class SettingController extends Controller
         'pattern_wholesale_approved' => ['nullable', 'string', 'max:60'],
         'pattern_admin_new_order' => ['nullable', 'string', 'max:60'],
         'pattern_back_in_stock' => ['nullable', 'string', 'max:60'],
+        // Opt-in abandoned-cart SMS reminders
+        'cart_reminders_enabled' => ['nullable', 'in:0,1'],
+        'cart_reminder_hours' => ['nullable', 'integer', 'between:1,168'],
+        'pattern_cart_reminder' => ['nullable', 'string', 'max:60'],
     ];
 
     public function edit()
@@ -72,6 +76,7 @@ class SettingController extends Controller
         }
         $request->merge([
             'sms_enabled' => $request->boolean('sms_enabled') ? '1' : '0',
+            'cart_reminders_enabled' => $request->boolean('cart_reminders_enabled') ? '1' : '0',
             'zarinpal_enabled' => $request->boolean('zarinpal_enabled') ? '1' : '0',
             'zarinpal_sandbox' => $request->boolean('zarinpal_sandbox') ? '1' : '0',
             'zibal_enabled' => $request->boolean('zibal_enabled') ? '1' : '0',
@@ -81,6 +86,7 @@ class SettingController extends Controller
             'point_value' => fa_to_en($request->input('point_value')),
             'points_min_redeem' => fa_to_en($request->input('points_min_redeem')),
             'points_max_percent' => fa_to_en($request->input('points_max_percent')),
+            'cart_reminder_hours' => fa_to_en($request->input('cart_reminder_hours')),
             'support_whatsapp' => fa_to_en($request->input('support_whatsapp')),
             'sms_admin_mobile' => fa_to_en($request->input('sms_admin_mobile')),
         ]);

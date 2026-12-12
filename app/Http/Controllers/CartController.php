@@ -3,13 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Coupon;
+use App\Models\AbandonedCart;
 use App\Models\Product;
+use App\Services\AbandonedCartService;
 use App\Services\CartService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    public function __construct(private CartService $cart) {}
+    public function __construct(private CartService $cart, private AbandonedCartService $abandonedCarts) {}
 
     public function index(Request $request)
     {
@@ -47,6 +49,9 @@ class CartController extends Controller
         // wholesale customers start at the product's minimum quantity
         $qty = max((int) fa_to_en((string) $request->input('qty', 1)), $product->minQtyFor($request->user()));
         $this->cart->add($product, $qty, $variant);
+        if ($request->user()) {
+            $this->abandonedCarts->sync($request->user(), $this->cart->raw());
+        }
         $message = '«'.$product->name.($variant ? ' — '.$variant->name : '').'» به سبد خرید اضافه شد.';
 
         if ($request->expectsJson()) { // AJAX: no page reload, header badge updates live
@@ -59,15 +64,30 @@ class CartController extends Controller
     public function update(Request $request, string $product)
     {
         $this->cart->update($product, (int) fa_to_en((string) $request->input('qty', 0)));
+        if ($request->user()) {
+            $this->abandonedCarts->sync($request->user(), $this->cart->raw());
+        }
 
         return redirect()->route('cart.index');
     }
 
-    public function remove(string $product)
+    public function remove(Request $request, string $product)
     {
         $this->cart->update($product, 0);
+        if ($request->user()) {
+            $this->abandonedCarts->sync($request->user(), $this->cart->raw());
+        }
 
         return redirect()->route('cart.index')->with('success', 'محصول از سبد حذف شد.');
+    }
+
+    public function restore(Request $request, AbandonedCart $cart)
+    {
+        abort_unless($cart->user_id === $request->user()->id && $request->user()->cart_reminders && ! $cart->recovered_at, 404);
+        $this->cart->restore($cart->items ?? []);
+        $this->abandonedCarts->markRecovered($request->user());
+
+        return redirect()->route('cart.index')->with('success', 'سبد خرید ذخیره‌شده‌ی شما بازیابی شد.');
     }
 
     public function applyCoupon(Request $request)

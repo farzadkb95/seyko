@@ -13,6 +13,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StockAlertController;
+use App\Http\Controllers\SupportTicketController;
 use App\Http\Controllers\WishlistController;
 use Illuminate\Support\Facades\Route;
 
@@ -55,6 +56,7 @@ Route::get('/payment/callback/{gateway?}', [PaymentController::class, 'callback'
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/cart/restore/{cart}', [CartController::class, 'restore'])->name('cart.restore')->middleware('signed');
     Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::post('/payment/{order}', [PaymentController::class, 'pay'])->name('payment.pay');
@@ -69,13 +71,30 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{order:number}', 'showOrder')->name('orders.show');
         Route::get('/club', 'club')->name('club');
     });
+
+    Route::prefix('account/support')->name('account.support.')->controller(SupportTicketController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store')->middleware('throttle:10,1');
+        Route::get('/{ticket:number}', 'show')->name('show');
+        Route::post('/{ticket:number}/reply', 'reply')->name('reply')->middleware('throttle:10,1');
+    });
 });
 
 /* ---------- Admin panel ---------- */
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('reports/export', [Admin\ReportController::class, 'export'])->name('reports.export');
     Route::resource('categories', Admin\CategoryController::class)->except(['show', 'create']);
     Route::resource('products', Admin\ProductController::class)->except('show');
+    Route::resource('suppliers', Admin\SupplierController::class)->except(['show', 'create', 'edit']);
+    Route::resource('delivery', Admin\DeliveryMethodController::class)->except(['show', 'create', 'edit']);
+    Route::get('purchases', [Admin\PurchaseOrderController::class, 'index'])->name('purchases.index');
+    Route::get('purchases/create', [Admin\PurchaseOrderController::class, 'create'])->name('purchases.create');
+    Route::post('purchases', [Admin\PurchaseOrderController::class, 'store'])->name('purchases.store');
+    Route::get('purchases/{purchaseOrder}', [Admin\PurchaseOrderController::class, 'show'])->name('purchases.show');
+    Route::post('purchases/{purchaseOrder}/receive', [Admin\PurchaseOrderController::class, 'receive'])->name('purchases.receive');
+    Route::post('purchases/{purchaseOrder}/cancel', [Admin\PurchaseOrderController::class, 'cancel'])->name('purchases.cancel');
     Route::delete('product-images/{image}', [Admin\ProductController::class, 'destroyImage'])->name('product-images.destroy');
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
@@ -97,4 +116,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('reviews/{review}', [Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::resource('banners', Admin\BannerController::class)->except(['show', 'create']);
     Route::get('sms-logs', [Admin\SmsLogController::class, 'index'])->name('sms-logs.index');
+    Route::get('support-tickets', [Admin\SupportTicketController::class, 'index'])->name('support.index');
+    Route::get('support-tickets/{ticket}', [Admin\SupportTicketController::class, 'show'])->name('support.show');
+    Route::put('support-tickets/{ticket}', [Admin\SupportTicketController::class, 'update'])->name('support.update');
 });

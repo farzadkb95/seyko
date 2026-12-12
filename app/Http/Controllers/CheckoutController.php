@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\DeliveryMethod;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Models\User;
 use App\Services\LoyaltyService;
 use App\Services\CartService;
+use App\Services\AbandonedCartService;
 use App\Services\ShopNotifier;
 use App\Services\PaymentManager;
 use Illuminate\Http\Request;
@@ -41,22 +43,37 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->withErrors($problems);
         }
 
+        $coupon = $this->cart->coupon();
+        $baseTotals = $this->cart->totals($items, $coupon);
+        $deliveryOptions = DeliveryMethod::active()->get();
+        $selectedDelivery = $deliveryOptions->firstWhere('id', (int) old('delivery_method_id')) ?? $deliveryOptions->first();
+        $province = old('province', $user->province);
+        $shippingPreview = $selectedDelivery?->priceFor($province, $baseTotals['subtotal']) ?? $baseTotals['shipping'];
+        $totals = $this->cart->totals($items, $coupon, 0, $shippingPreview);
+
         return view('front.shop.checkout', [
             'items' => $items,
             'user' => $user,
-            'totals' => $totals = $this->cart->totals($items, $this->cart->coupon()),
+            'totals' => $totals,
             // customer club: points usable on this cart, and points this order will earn
             'redeemable' => $this->loyalty->redeemablePoints($user, $totals['subtotal'] - $totals['discount']),
             'pointValue' => $this->loyalty->pointValue(),
             'willEarn' => $this->loyalty->pointsForAmount($totals['subtotal'] - $totals['discount']),
             'gateways' => $this->payments->enabled(),
             'methods' => $this->allowedMethods($user),
+            'deliveryOptions' => $deliveryOptions,
+            'selectedDeliveryId' => $selectedDelivery?->id,
+            'shippingSubtotal' => $baseTotals['subtotal'],
         ]);
     }
 
-    public function store(Request $request, ShopNotifier $notifier)
+    public function store(Request $request, ShopNotifier $notifier, AbandonedCartService $abandonedCarts)
     {
         $user = $request->user();
+        $deliveryOptions = DeliveryMethod::active()->get();
+        $deliveryRule = $deliveryOptions->isNotEmpty()
+            ? ['required', 'integer', Rule::in($deliveryOptions->pluck('id')->all())]
+            : ['nullable', 'integer'];
         $request->merge([
             'receiver_mobile' => fa_to_en($request->receiver_mobile),
             'postal_code' => fa_to_en($request->postal_code),
@@ -72,6 +89,7 @@ class CheckoutController extends Controller
             // bank transfer is offered to approved B2B customers only
             'payment_method' => ['required', Rule::in($this->allowedMethods($user))],
             'gateway' => ['required_if:payment_method,online', 'nullable', Rule::in(array_keys($this->payments->enabled()))],
+            'delivery_method_id' => $deliveryRule,
         ]);
 
         $items = $this->cart->items($user);
@@ -82,10 +100,16 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->withErrors($problems);
         }
         $coupon = $this->cart->coupon();
-        $plain = $this->cart->totals($items, $coupon);
+        $deliveryMethod = $deliveryOptions->firstWhere('id', (int) ($data['delivery_method_id'] ?? 0));
+        $baseTotals = $this->cart->totals($items, $coupon);
+        $shippingFee = $deliveryMethod?->priceFor($data['province'], $baseTotals['subtotal']) ?? $baseTotals['shipping'];
+        $plain = $this->cart->totals($items, $coupon, 0, $shippingFee);
         $pointsToUse = $request->boolean('use_points')
             ? $this->loyalty->redeemablePoints($user, $plain['subtotal'] - $plain['discount']) : 0;
-        $totals = $this->cart->totals($items, $coupon, $pointsToUse * $this->loyalty->pointValue());
+        $totals = $this->cart->totals($items, $coupon, $pointsToUse * $this->loyalty->pointValue(), $shippingFee);
+
+        $data['delivery_method_id'] = $deliveryMethod?->id;
+        $data['delivery_method_name'] = $deliveryMethod?->name;
 
         $order = DB::transaction(function () use ($items, $user, $data, $coupon, $totals, $pointsToUse) {
             // Row locks stop two customers buying the last item at the same time
@@ -137,6 +161,7 @@ class CheckoutController extends Controller
             $user->update(collect($data)->only(['province', 'city', 'address', 'postal_code'])->all());
         }
         $this->cart->clear();
+        $abandonedCarts->markRecovered($user);
 
         // Points/discounts covered everything: nothing to pay
         if ($order->total === 0) {
