@@ -166,5 +166,5 @@ in hours (1–168). Then run Laravel's scheduler continuously in development wit
 configure the production scheduler to run `php artisan schedule:run` every minute. Reminders use a signed,
 three-day cart-restore link; opting out forgets the saved cart. Reminders are disabled by default.
 
-The new migrations are `2026_12_13_000002` through `2026_12_13_000005`; existing installations should use
+The support-ticket migration retains its original name, `2026_12_14_000001_create_support_tickets`, for databases that already recorded it. The remaining migrations are `2026_12_13_000003` through `2026_12_13_000006`; existing installations should use
 `php artisan migrate` rather than `migrate:fresh` so their data is preserved.
