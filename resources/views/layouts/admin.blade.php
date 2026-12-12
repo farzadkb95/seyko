@@ -39,6 +39,10 @@
                 <a class="nav-link @if(request()->routeIs('admin.coupons.*')) active @endif" href="{{ route('admin.coupons.index') }}"><i class="bi bi-ticket-perforated"></i>کدهای تخفیف</a>
                 <a class="nav-link @if(request()->routeIs('admin.sms-logs.*')) active @endif" href="{{ route('admin.sms-logs.index') }}"><i class="bi bi-chat-dots"></i>گزارش پیامک‌ها</a>
                 <a class="nav-link @if(request()->routeIs('admin.support.*')) active @endif" href="{{ route('admin.support.index') }}"><i class="bi bi-life-preserver"></i>تیکت‌های پشتیبانی</a>
+                <a class="nav-link @if(request()->routeIs('admin.chat.*')) active @endif" href="{{ route('admin.chat.index') }}"><i class="bi bi-chat-square-text"></i>گفتگوهای آنلاین
+                    @if($pendingChats)<span class="badge rounded-pill text-bg-danger">{{ fa_num($pendingChats) }}</span>@endif</a>
+                <a class="nav-link @if(request()->routeIs('admin.contact.*')) active @endif" href="{{ route('admin.contact.index') }}"><i class="bi bi-envelope"></i>پیام‌های تماس
+                    @if($newContactMessages)<span class="badge rounded-pill text-bg-warning">{{ fa_num($newContactMessages) }}</span>@endif</a>
                 <a class="nav-link @if(request()->routeIs('admin.settings.*')) active @endif" href="{{ route('admin.settings.edit') }}"><i class="bi bi-gear"></i>تنظیمات فروشگاه</a>
             </nav>
             <div class="mt-auto pt-4 admin-nav">

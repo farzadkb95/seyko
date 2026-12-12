@@ -30,3 +30,9 @@ body { font-size: .94rem; }
 .form-control:focus, .form-select:focus { border-color: var(--a-pink); box-shadow: 0 0 0 .2rem rgba(210, 54, 116, .15); }
 .form-check-input:checked { background-color: var(--a-pink); border-color: var(--a-pink); }
 .pagination { --bs-pagination-active-bg: var(--a-pink); --bs-pagination-active-border-color: var(--a-pink); --bs-pagination-color: var(--a-pink); }
+.sk-admin-chat-messages { display: flex; flex-direction: column; gap: .75rem; max-height: 60vh; min-height: 220px; overflow-y: auto; padding: .25rem; }
+.sk-admin-chat-message { max-width: 88%; padding: .75rem .9rem; border: 1px solid rgba(31,35,41,.08); border-radius: 14px; }
+.sk-admin-chat-message p { overflow-wrap: anywhere; line-height: 1.8; }
+.sk-admin-chat-message time { color: #78808a; }
+.sk-admin-chat-message.from-visitor { align-self: flex-start; background: #f5f6f8; border-start-start-radius: 4px; }
+.sk-admin-chat-message.from-admin { align-self: flex-end; background: #e7f1ff; border-start-end-radius: 4px; }

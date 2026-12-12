@@ -5,9 +5,12 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LiveChatController;
 use App\Http\Controllers\OtpController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShopController;
@@ -19,6 +22,13 @@ use Illuminate\Support\Facades\Route;
 
 /* ---------- Storefront ---------- */
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/about', [PageController::class, 'about'])->name('pages.about');
+Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
+Route::post('/contact', [ContactMessageController::class, 'store'])->name('contact.store')->middleware('throttle:5,1');
+Route::get('/chat/messages', [LiveChatController::class, 'poll'])->name('chat.messages')->middleware('throttle:60,1');
+Route::post('/chat/start', [LiveChatController::class, 'start'])->name('chat.start')->middleware('throttle:5,1');
+Route::post('/chat/message', [LiveChatController::class, 'send'])->name('chat.send')->middleware('throttle:20,1');
+Route::post('/chat/close', [LiveChatController::class, 'close'])->name('chat.close')->middleware('throttle:10,1');
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/product/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
 Route::post('/product/{product}/notify', [StockAlertController::class, 'store'])->name('stock-alert.store')->middleware('throttle:5,1');
@@ -119,4 +129,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('support-tickets', [Admin\SupportTicketController::class, 'index'])->name('support.index');
     Route::get('support-tickets/{ticket}', [Admin\SupportTicketController::class, 'show'])->name('support.show');
     Route::put('support-tickets/{ticket}', [Admin\SupportTicketController::class, 'update'])->name('support.update');
+    Route::get('contact-messages', [Admin\ContactMessageController::class, 'index'])->name('contact.index');
+    Route::get('contact-messages/{contactMessage}', [Admin\ContactMessageController::class, 'show'])->name('contact.show');
+    Route::put('contact-messages/{contactMessage}', [Admin\ContactMessageController::class, 'update'])->name('contact.update');
+    Route::get('chats', [Admin\LiveChatController::class, 'index'])->name('chat.index');
+    Route::get('chats/{conversation}', [Admin\LiveChatController::class, 'show'])->name('chat.show');
+    Route::get('chats/{conversation}/messages', [Admin\LiveChatController::class, 'messages'])->name('chat.messages');
+    Route::put('chats/{conversation}', [Admin\LiveChatController::class, 'reply'])->name('chat.reply');
 });

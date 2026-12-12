@@ -146,6 +146,12 @@ date filtering, and an Excel-friendly UTF-8 CSV export.
 **Customer support** — Customers can open order-linked tickets and reply from their account. Admins can search,
 respond, and update ticket status. Ticket access is scoped to the signed-in customer.
 
+**About, contact, and online chat** — `/about` uses the store's editable brand story; `/contact` displays the contact
+details from Admin › Settings and saves visitor messages in the admin inbox. The floating chat accepts guest visitors,
+keeps the conversation in the browser session, and polls for replies while open. Admins answer from Admin › گفتگوهای آنلاین;
+unread chat and new-contact badges appear in the sidebar. Apply the migration with `php artisan migrate`. Chat messages
+are escaped in both interfaces, and chat/contact submission routes are rate-limited.
+
 **Supplier purchasing** — Add suppliers, create purchase orders, and receive all or part of each line. Product and
 variant stock increases only when received quantities are recorded; received amounts are retained if the remainder
 of a purchase order is cancelled.

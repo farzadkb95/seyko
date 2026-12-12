@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\ContactMessage;
+use App\Models\LiveChatMessage;
 use App\Models\Order;
 use App\Models\Review;
 use App\Models\User;
@@ -44,6 +46,8 @@ class AppServiceProvider extends ServiceProvider
                 'pendingOrders' => Order::where('status', 'processing')->count(),
                 'pendingWholesale' => User::where('wholesale_status', 'pending')->count(),
                 'pendingReviews' => Review::where('is_approved', false)->count(),
+                'pendingChats' => LiveChatMessage::where('sender', 'visitor')->whereNull('read_at')->count(),
+                'newContactMessages' => ContactMessage::where('status', 'new')->count(),
             ]);
         });
     }

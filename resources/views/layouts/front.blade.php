@@ -68,6 +68,13 @@
                         </li>
                     @endif
                     <li class="nav-item"><a class="nav-link" href="{{ auth()->check() ? route('account.index').'#wholesale' : route('register', ['wholesale' => 1]) }}">خرید عمده</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle @if(request()->routeIs('pages.*')) active @endif" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">درباره‌ی سیکو</a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{{ route('pages.about') }}">درباره‌ی ما</a></li>
+                            <li><a class="dropdown-item" href="{{ route('pages.contact') }}">تماس با ما</a></li>
+                        </ul>
+                    </li>
                 </ul>
                 <form class="sk-search my-2 my-lg-0" action="{{ route('shop.index') }}" role="search">
                     <label for="q" class="visually-hidden">جستجوی محصول</label>
@@ -99,6 +106,8 @@
                     <li><a href="{{ route('shop.index') }}">همه‌ی محصولات</a></li>
                     <li><a href="{{ route('register', ['wholesale' => 1]) }}">همکاری و خرید عمده</a></li>
                     <li><a href="{{ route('account.index') }}">پیگیری سفارش</a></li>
+                    <li><a href="{{ route('pages.about') }}">درباره‌ی ما</a></li>
+                    <li><a href="{{ route('pages.contact') }}">تماس با ما</a></li>
                 </ul>
             </div>
             <div class="col-6 col-lg-4">
@@ -136,6 +145,8 @@
         @endif
     </div>
 @endif
+
+@include('partials.live-chat')
 
 {{-- Toast for AJAX messages --}}
 <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1090">
